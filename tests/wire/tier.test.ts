@@ -149,7 +149,7 @@ describe("TierClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -636,7 +636,7 @@ describe("TierClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { name: "name" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1278,7 +1278,7 @@ describe("TierClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()

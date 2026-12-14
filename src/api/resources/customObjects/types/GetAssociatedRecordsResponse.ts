@@ -3,10 +3,12 @@
 export interface GetAssociatedRecordsResponse {
     /** `true` when at least one more associated record exists after this page. */
     has_more?: boolean | undefined;
-    /** Associated records for this page, up to 20 per page. Fewer when the last page is reached, empty when the source record has no matching associations. */
+    /** Associated records for this page, up to 20 per page (up to `limit` with `identifier_type`). Fewer when the last page is reached, empty when the source records have no matching associations. */
     items?: GetAssociatedRecordsResponse.Items.Item[] | undefined;
     /** The offset that was requested. */
     offset?: number | undefined;
+    /** Only returned with `identifier_type`, and then always present: the identifiers that return no records, in request order. Empty when every identifier matches a source record. */
+    errors?: GetAssociatedRecordsResponse.Errors.Item[] | undefined;
 }
 
 export namespace GetAssociatedRecordsResponse {
@@ -14,6 +16,8 @@ export namespace GetAssociatedRecordsResponse {
 
     export namespace Items {
         export interface Item {
+            /** The source record this associated record belongs to. Only returned with `identifier_type`. */
+            source?: Item.Source | undefined;
             /** The associated record. `ext_id`, `attributes`, `created_at` and `updated_at` are omitted when they are not available for the record. */
             object?: Item.Object_ | undefined;
             /** Object type of the associated record. */
@@ -21,6 +25,16 @@ export namespace GetAssociatedRecordsResponse {
         }
 
         export namespace Item {
+            /**
+             * The source record this associated record belongs to. Only returned with `identifier_type`.
+             */
+            export interface Source {
+                /** Internal Brevo ID of the source record. */
+                id?: number | undefined;
+                /** The value of `identifier` that names the source record, exactly as it was sent. */
+                identifier?: string | undefined;
+            }
+
             /**
              * The associated record. `ext_id`, `attributes`, `created_at` and `updated_at` are omitted when they are not available for the record.
              */
@@ -40,6 +54,29 @@ export namespace GetAssociatedRecordsResponse {
                 /** Timestamp when the associated record was last updated. Not returned for contacts. */
                 updated_at?: string | undefined;
             }
+        }
+    }
+
+    export type Errors = Errors.Item[];
+
+    export namespace Errors {
+        export interface Item {
+            /** The value of `identifier` as it was sent. */
+            identifier?: string | undefined;
+            /** `not_found`: no record of `object_type` matches the identifier. `invalid_identifier`: the value is not valid for `identifier_type`, for example empty, or not a positive integer for `object_id` or `contact_id`. `duplicate_identifier`: the identifier names the same source record as an earlier identifier, so its associated records are returned only once, under the earlier identifier. */
+            code?: Item.Code | undefined;
+            /** Human-readable explanation of the error. */
+            message?: string | undefined;
+        }
+
+        export namespace Item {
+            /** `not_found`: no record of `object_type` matches the identifier. `invalid_identifier`: the value is not valid for `identifier_type`, for example empty, or not a positive integer for `object_id` or `contact_id`. `duplicate_identifier`: the identifier names the same source record as an earlier identifier, so its associated records are returned only once, under the earlier identifier. */
+            export const Code = {
+                NotFound: "not_found",
+                InvalidIdentifier: "invalid_identifier",
+                DuplicateIdentifier: "duplicate_identifier",
+            } as const;
+            export type Code = (typeof Code)[keyof typeof Code];
         }
     }
 }

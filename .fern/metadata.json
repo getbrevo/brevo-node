@@ -13,13 +13,14 @@
                 "name": "Brevo",
                 "url": "https://brevo.com",
                 "email": "support@brevo.com"
-            }
+            },
+            "license": "MIT"
         }
     },
-    "originGitCommit": "61c7045ffd55d8392b6b13477cd0b1b2b7b0144d",
+    "originGitCommit": "2245c63fdb040805765bdb224b18244003a2d670",
     "originGitCommitIsDirty": false,
     "invokedBy": "ci",
-    "requestedVersion": "6.2.0",
+    "requestedVersion": "6.2.2",
     "ciProvider": "github",
-    "sdkVersion": "6.2.0"
+    "sdkVersion": "6.2.2"
 }

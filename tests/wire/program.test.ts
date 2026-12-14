@@ -327,7 +327,7 @@ describe("ProgramClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { name: "name" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -741,7 +741,7 @@ describe("ProgramClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { name: "name" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1132,7 +1132,7 @@ describe("ProgramClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = {};
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1930,7 +1930,7 @@ describe("ProgramClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { memberContactIds: [1, 1] };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()

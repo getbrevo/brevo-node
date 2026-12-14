@@ -13,6 +13,8 @@ export interface GetOrdersRequest {
     offset?: number;
     /** Sort the results in the ascending/descending order of record creation. Default order is **descending** if `sort` is not passed */
     sort?: Brevo.GetOrdersRequestSort;
+    /** When `true`, orders with the same `createdAt` are then ordered by their `updatedAt`, in the same direction as `sort`. Use it to get a stable order when paging through the results with `limit` and `offset`. Default is `false`. */
+    secondarySortByModifiedAt?: boolean;
     /** Filter (urlencoded) the orders modified after a given UTC date-time (YYYY-MM-DDTHH:mm:ss.SSSZ). **Prefer to pass your timezone in date-time format for accurate result.** */
     modifiedSince?: string;
     /** Filter (urlencoded) the orders created after a given UTC date-time (YYYY-MM-DDTHH:mm:ss.SSSZ). **Prefer to pass your timezone in date-time format for accurate result.** */

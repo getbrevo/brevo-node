@@ -15,4 +15,5 @@ export * from "./GetOrdersRequestSort.js";
 export * from "./GetProductsRequestSort.js";
 export * from "./GetProductsRequestSortByField.js";
 export * from "./GetProductsResponse.js";
+export * from "./GetWishlistsResponse.js";
 export * from "./SetConfigDisplayCurrencyResponse.js";

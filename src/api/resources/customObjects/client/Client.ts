@@ -401,10 +401,21 @@ export class CustomObjectsClient {
     /**
      * <Note title="Enterprise access only">Custom objects are only available to Enterprise plans.
      * This feature is in beta. These are subject to change.</Note>
-     * Returns the records associated with a single source record. Associations of every type are returned together in one paginated list, ordered by association creation time with the most recently created association first.
+     * Returns the records associated with one source record, or with up to 50 source records of the same object type in a single call. Associations of every type are returned together in one paginated list, ordered by association creation time with the most recently created association first.
      *
      * **Identifying the source record**
      * Provide exactly one of `id`, `ext_id`, `email` or `sms`. Passing none of them, or more than one, returns `400`. `email` and `sms` are only accepted when `object_type` is `contact`; using either with any other object type returns `400`.
+     *
+     * **Looking up several source records in one call**
+     * Use `identifier_type` with `identifier` instead of `id`, `ext_id`, `email` or `sms`. Repeat `identifier` once per source record, up to 50 values, for example `?identifier_type=ext_id&identifier=crm-4471&identifier=crm-4472`. Combining `identifier_type` or `identifier` with `id`, `ext_id`, `email` or `sms` returns `400`.
+     * - `identifier_type` for a custom object type: `object_id` or `ext_id`.
+     * - `identifier_type` for `contact`: `contact_id`, `ext_id`, `email_id`, `phone_id`, `whatsapp_id` or `landline_number_id`. `object_id` is also accepted, as an alias of `contact_id`.
+     * - The associated records of every source record come back together in one list, newest association first. Each item has a `source` naming the identifier it belongs to, exactly as you sent it.
+     * - An identifier that matches no record, or is not a valid value for `identifier_type`, does not fail the call. It is listed in `errors` with a `code` (`not_found`, `invalid_identifier` or `duplicate_identifier`) and the other identifiers are still answered. The response is `200` even when no identifier matches a record.
+     * - An identifier sent several times with the same spelling is used once. Two different spellings of the same record (for example `7` and `07` as `object_id`, or an email address in different letter case) return the record's associations under the first one; the next ones are listed in `errors` as `duplicate_identifier`.
+     * - Email addresses are matched without regard to letter case. Phone numbers must include the country code, with or without a leading `+` or `00`; spaces, dots, dashes and parentheses are ignored.
+     * - Percent-encode every `identifier` value. In particular, send a `+` as `%2B`: a literal `+` in a query string is read as a space, so `identifier=jane+news@example.com` looks up `jane news@example.com` and comes back `not_found`. Send `identifier=jane%2Bnews@example.com` instead.
+     * - This lookup is being rolled out progressively. Until it is enabled for your account, `identifier_type`, `identifier` and `limit` are ignored, so a request that relies on them returns `400`. Contact your account manager to have it enabled.
      *
      * **Object types**
      * Use the object type exactly as it is defined in your account, for example `vehicle` for a custom object of that name, or `contact` for contacts. An object type that does not exist in your account returns `400`.
@@ -413,11 +424,13 @@ export class CustomObjectsClient {
      * Use `type` to restrict the response to one or more associated object types, for example `?type=contact&type=garage`. Up to 5 types can be requested per call; more returns `400`. When `type` is omitted, associations of every type are returned.
      *
      * **Pagination**
-     * Results are returned 20 per page. The page size is fixed and cannot be changed. Increase `offset` by 20 to walk through the pages until `has_more` is `false`. An `offset` beyond the last record returns an empty `items` array with `has_more` set to `false`.
+     * With `id`, `ext_id`, `email` or `sms`, results are returned 20 per page. This page size is fixed and `limit` is ignored. Increase `offset` by 20 to walk through the pages until `has_more` is `false`.
+     * With `identifier_type`, set the page size with `limit`, from 1 to 100 (default 20), and increase `offset` by `limit` to walk through the pages until `has_more` is `false`. `offset` can be at most 10000.
+     * In both cases, an `offset` beyond the last record returns an empty `items` array with `has_more` set to `false`.
      *
      * **Working with contacts**
      * - `contact` is supported both as the source `object_type` and as an associated object type.
-     * - An `id`, `ext_id`, `email` or `sms` that matches no contact returns `404`.
+     * - An `id`, `ext_id`, `email` or `sms` that matches no contact returns `404`. With `identifier_type`, it is listed in `errors` as `not_found` instead.
      * - If several contacts share the same `ext_id`, `email` or `sms`, identify the contact by `id` to be sure of which one is used.
      * - Contacts returned in `items` carry all of the contact's attributes, with attribute keys in lowercase — `email`, `first_name`, `last_name`, `sms`, `ext_id`, and any other contact attribute lowercased.
      * - For contacts, `ext_id`, `created_at` and `updated_at` are not returned on `object`. A contact's external ID is available as `attributes.ext_id` when it is set.
@@ -438,6 +451,7 @@ export class CustomObjectsClient {
      *         ext_id: "507f1f77bc",
      *         email: "jane.doe@example.com",
      *         sms: "33612345678",
+     *         limit: 100,
      *         offset: 0
      *     })
      */
@@ -452,13 +466,27 @@ export class CustomObjectsClient {
         request: Brevo.GetAssociatedRecordsRequest,
         requestOptions?: CustomObjectsClient.RequestOptions,
     ): Promise<core.WithRawResponse<Brevo.GetAssociatedRecordsResponse>> {
-        const { object_type: objectType, id, ext_id: extId, email, sms, type: type_, offset } = request;
+        const {
+            object_type: objectType,
+            id,
+            ext_id: extId,
+            email,
+            sms,
+            identifier_type: identifierType,
+            identifier,
+            type: type_,
+            limit,
+            offset,
+        } = request;
         const _queryParams: Record<string, unknown> = {
             id,
             ext_id: extId,
             email,
             sms,
+            identifier_type: identifierType != null ? identifierType : undefined,
+            identifier,
             type: type_,
+            limit,
             offset,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
