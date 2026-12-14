@@ -834,9 +834,19 @@ describe("EcommerceClient", () => {
                     id: "order1803",
                     identifiers: { ext_id: "ab12", loyalty_subscription_id: "1234" },
                     products: [
-                        { price: 100, productId: 21, quantity: 2, quantityFloat: 0, variantId: "P100" },
+                        { price: 100, productId: 21, quantity: 2, quantityFloat: 0, sku: "SKU-001", variantId: "P100" },
                         { price: 100, productId: 21, quantity: 0, quantityFloat: 2.52, variantId: "P15756" },
                     ],
+                    shipping: {
+                        address: "Plot 4, Sector 18",
+                        city: "Noida",
+                        country: "India",
+                        countryCode: "IN",
+                        name: "Jane Doe",
+                        phone: 9238283983,
+                        postCode: 201301,
+                        region: "Uttar Pradesh",
+                    },
                     status: "complete",
                     storeId: "123",
                     updatedAt: "2022-03-03T14:48:31.867Z",
@@ -1571,5 +1581,730 @@ describe("EcommerceClient", () => {
                 type: "back_in_stock",
             });
         }).rejects.toThrow(Brevo.NotFoundError);
+    });
+
+    test("removeWishlistItem (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        server.mockEndpoint().delete("/wishlists/id/items/productId").respondWith().statusCode(200).build();
+
+        const response = await client.ecommerce.removeWishlistItem({
+            id: "id",
+            productId: "productId",
+        });
+        expect(response).toEqual(undefined);
+    });
+
+    test("removeWishlistItem (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .delete("/wishlists/id/items/productId")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.removeWishlistItem({
+                id: "id",
+                productId: "productId",
+            });
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("removeWishlistItem (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .delete("/wishlists/id/items/productId")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.removeWishlistItem({
+                id: "id",
+                productId: "productId",
+            });
+        }).rejects.toThrow(Brevo.UnauthorizedError);
+    });
+
+    test("removeWishlistItem (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .delete("/wishlists/id/items/productId")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.removeWishlistItem({
+                id: "id",
+                productId: "productId",
+            });
+        }).rejects.toThrow(Brevo.ForbiddenError);
+    });
+
+    test("addWishlistItem (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { productId: "productId", identifiers: { key: "value" } };
+
+        server
+            .mockEndpoint()
+            .post("/wishlists/id/items")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .build();
+
+        const response = await client.ecommerce.addWishlistItem({
+            id: "id",
+            productId: "productId",
+            identifiers: {
+                key: "value",
+            },
+        });
+        expect(response).toEqual(undefined);
+    });
+
+    test("addWishlistItem (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { productId: "productId", identifiers: { key: "value" } };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/wishlists/id/items")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.addWishlistItem({
+                id: "id",
+                productId: "productId",
+                identifiers: {
+                    key: "value",
+                },
+            });
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("addWishlistItem (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { productId: "productId", identifiers: { key: "value" } };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/wishlists/id/items")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.addWishlistItem({
+                id: "id",
+                productId: "productId",
+                identifiers: {
+                    key: "value",
+                },
+            });
+        }).rejects.toThrow(Brevo.UnauthorizedError);
+    });
+
+    test("addWishlistItem (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { productId: "productId", identifiers: { key: "value" } };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/wishlists/id/items")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.addWishlistItem({
+                id: "id",
+                productId: "productId",
+                identifiers: {
+                    key: "value",
+                },
+            });
+        }).rejects.toThrow(Brevo.ForbiddenError);
+    });
+
+    test("createUpdateWishlist (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { identifiers: { key: "value" }, name: "name" };
+
+        server.mockEndpoint().put("/wishlists/id").jsonBody(rawRequestBody).respondWith().statusCode(200).build();
+
+        const response = await client.ecommerce.createUpdateWishlist({
+            id: "id",
+            identifiers: {
+                key: "value",
+            },
+            name: "name",
+        });
+        expect(response).toEqual(undefined);
+    });
+
+    test("createUpdateWishlist (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { identifiers: { key: "value" }, name: "name" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .put("/wishlists/id")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.createUpdateWishlist({
+                id: "id",
+                identifiers: {
+                    key: "value",
+                },
+                name: "name",
+            });
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("createUpdateWishlist (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { identifiers: { key: "value" }, name: "name" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .put("/wishlists/id")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.createUpdateWishlist({
+                id: "id",
+                identifiers: {
+                    key: "value",
+                },
+                name: "name",
+            });
+        }).rejects.toThrow(Brevo.UnauthorizedError);
+    });
+
+    test("createUpdateWishlist (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { identifiers: { key: "value" }, name: "name" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .put("/wishlists/id")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.createUpdateWishlist({
+                id: "id",
+                identifiers: {
+                    key: "value",
+                },
+                name: "name",
+            });
+        }).rejects.toThrow(Brevo.ForbiddenError);
+    });
+
+    test("deleteWishlist (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        server.mockEndpoint().delete("/wishlists/id").respondWith().statusCode(200).build();
+
+        const response = await client.ecommerce.deleteWishlist({
+            id: "id",
+        });
+        expect(response).toEqual(undefined);
+    });
+
+    test("deleteWishlist (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server.mockEndpoint().delete("/wishlists/id").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.ecommerce.deleteWishlist({
+                id: "id",
+            });
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("deleteWishlist (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server.mockEndpoint().delete("/wishlists/id").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.ecommerce.deleteWishlist({
+                id: "id",
+            });
+        }).rejects.toThrow(Brevo.UnauthorizedError);
+    });
+
+    test("deleteWishlist (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server.mockEndpoint().delete("/wishlists/id").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.ecommerce.deleteWishlist({
+                id: "id",
+            });
+        }).rejects.toThrow(Brevo.ForbiddenError);
+    });
+
+    test("createUpdateBatchWishlist (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { wishlists: [] };
+
+        server.mockEndpoint().post("/wishlists/batch").jsonBody(rawRequestBody).respondWith().statusCode(200).build();
+
+        const response = await client.ecommerce.createUpdateBatchWishlist({
+            wishlists: [],
+        });
+        expect(response).toEqual(undefined);
+    });
+
+    test("createUpdateBatchWishlist (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            wishlists: [
+                { id: "id", identifiers: { key: "value" }, name: "name" },
+                { id: "id", identifiers: { key: "value" }, name: "name" },
+            ],
+        };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/wishlists/batch")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.createUpdateBatchWishlist({
+                wishlists: [
+                    {
+                        id: "id",
+                        identifiers: {
+                            key: "value",
+                        },
+                        name: "name",
+                    },
+                    {
+                        id: "id",
+                        identifiers: {
+                            key: "value",
+                        },
+                        name: "name",
+                    },
+                ],
+            });
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("createUpdateBatchWishlist (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            wishlists: [
+                { id: "id", identifiers: { key: "value" }, name: "name" },
+                { id: "id", identifiers: { key: "value" }, name: "name" },
+            ],
+        };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/wishlists/batch")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.createUpdateBatchWishlist({
+                wishlists: [
+                    {
+                        id: "id",
+                        identifiers: {
+                            key: "value",
+                        },
+                        name: "name",
+                    },
+                    {
+                        id: "id",
+                        identifiers: {
+                            key: "value",
+                        },
+                        name: "name",
+                    },
+                ],
+            });
+        }).rejects.toThrow(Brevo.UnauthorizedError);
+    });
+
+    test("createUpdateBatchWishlist (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            wishlists: [
+                { id: "id", identifiers: { key: "value" }, name: "name" },
+                { id: "id", identifiers: { key: "value" }, name: "name" },
+            ],
+        };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/wishlists/batch")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.createUpdateBatchWishlist({
+                wishlists: [
+                    {
+                        id: "id",
+                        identifiers: {
+                            key: "value",
+                        },
+                        name: "name",
+                    },
+                    {
+                        id: "id",
+                        identifiers: {
+                            key: "value",
+                        },
+                        name: "name",
+                    },
+                ],
+            });
+        }).rejects.toThrow(Brevo.ForbiddenError);
+    });
+
+    test("getWishlists (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            count: 1,
+            wishlists: [
+                {
+                    id: "wl_42",
+                    items: [{ addedAt: "2026-11-27T13:17:21Z", productId: "P1", quantity: 2, variantId: "P1-blue-M" }],
+                    name: "Summer dresses",
+                    storeId: "store-1",
+                    updatedAt: "2026-11-27T13:17:21Z",
+                },
+            ],
+        };
+
+        server.mockEndpoint().get("/wishlists").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.ecommerce.getWishlists();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("getWishlists (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server.mockEndpoint().get("/wishlists").respondWith().statusCode(400).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.ecommerce.getWishlists();
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("getWishlists (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server.mockEndpoint().get("/wishlists").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.ecommerce.getWishlists();
+        }).rejects.toThrow(Brevo.UnauthorizedError);
+    });
+
+    test("getWishlists (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server.mockEndpoint().get("/wishlists").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.ecommerce.getWishlists();
+        }).rejects.toThrow(Brevo.ForbiddenError);
     });
 });

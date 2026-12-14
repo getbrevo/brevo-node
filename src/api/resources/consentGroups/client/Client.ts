@@ -179,7 +179,7 @@ export class ConsentGroupsClient {
                 case 403:
                     throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
                 case 409:
-                    throw new Brevo.ConflictError(_response.error.body as Brevo.ErrorModel, _response.rawResponse);
+                    throw new Brevo.ConflictError(_response.error.body as unknown, _response.rawResponse);
                 default:
                     throw new errors.BrevoError({
                         statusCode: _response.error.statusCode,
@@ -339,7 +339,7 @@ export class ConsentGroupsClient {
                 case 404:
                     throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
                 case 409:
-                    throw new Brevo.ConflictError(_response.error.body as Brevo.ErrorModel, _response.rawResponse);
+                    throw new Brevo.ConflictError(_response.error.body as unknown, _response.rawResponse);
                 default:
                     throw new errors.BrevoError({
                         statusCode: _response.error.statusCode,

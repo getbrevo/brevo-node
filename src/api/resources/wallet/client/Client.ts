@@ -4,6 +4,7 @@ import type { BaseClientOptions, BaseRequestOptions } from "../../../../BaseClie
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "../../../../BaseClient.js";
 import { mergeHeaders } from "../../../../core/headers.js";
 import * as core from "../../../../core/index.js";
+import { mergeAdditionalBodyParameters } from "../../../../core/requestBody.js";
 import * as environments from "../../../../environments.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
@@ -112,6 +113,101 @@ export class WalletClient {
             _response.rawResponse,
             "GET",
             "/wallet/passes/{passId}/installUrl/{contactId}",
+        );
+    }
+
+    /**
+     * Record that a wallet pass installation was scanned or redeemed. This issues a `wallet_pass_scanned` event that can trigger automations and update contact segments (for example to track store visits, event attendance or loyalty check-ins). The request body is optional; any details supplied (location, amount spent, event tag, custom data) are carried on the event.
+     *
+     * @param {Brevo.WalletPassRedeemRequest} request
+     * @param {WalletClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.UnauthorizedError}
+     * @throws {@link Brevo.ForbiddenError}
+     * @throws {@link Brevo.NotFoundError}
+     * @throws {@link Brevo.UnprocessableEntityError}
+     * @throws {@link Brevo.InternalServerError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.wallet.redeemWalletPass({
+     *         installationId: "installationId"
+     *     })
+     */
+    public redeemWalletPass(
+        request: Brevo.WalletPassRedeemRequest,
+        requestOptions?: WalletClient.RequestOptions,
+    ): core.HttpResponsePromise<Brevo.WalletPassRedeemResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__redeemWalletPass(request, requestOptions));
+    }
+
+    private async __redeemWalletPass(
+        request: Brevo.WalletPassRedeemRequest,
+        requestOptions?: WalletClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Brevo.WalletPassRedeemResponse>> {
+        const { installationId, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                `wallet/passes/${core.url.encodePathParam(installationId, errors.BrevoError)}/redeem`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Brevo.WalletPassRedeemResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new Brevo.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                case 422:
+                    throw new Brevo.UnprocessableEntityError(
+                        _response.error.body as Brevo.ErrorModel,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Brevo.InternalServerError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/wallet/passes/{installationId}/redeem",
         );
     }
 }

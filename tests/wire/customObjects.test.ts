@@ -597,6 +597,7 @@ describe("CustomObjectsClient", () => {
             has_more: true,
             items: [
                 {
+                    source: { id: 402, identifier: "crm-4471" },
                     object: {
                         attributes: { name: "Downtown Motors", city: "Paris" },
                         created_at: "2026-07-22T10:20:30Z",
@@ -607,6 +608,7 @@ describe("CustomObjectsClient", () => {
                     type: "garage",
                 },
                 {
+                    source: { id: 402, identifier: "crm-4471" },
                     object: {
                         attributes: {
                             email: "jane.doe@example.com",
@@ -623,6 +625,7 @@ describe("CustomObjectsClient", () => {
                 },
             ],
             offset: 0,
+            errors: [{ identifier: "crm-9999", code: "not_found", message: "no contact matches this ext_id" }],
         };
 
         server
@@ -639,12 +642,75 @@ describe("CustomObjectsClient", () => {
             ext_id: "507f1f77bc",
             email: "jane.doe@example.com",
             sms: "33612345678",
+            limit: 100,
             offset: 0,
         });
         expect(response).toEqual(rawResponseBody);
     });
 
     test("getAssociatedRecords (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            has_more: false,
+            items: [
+                {
+                    source: { id: 402, identifier: "crm-4471" },
+                    object: {
+                        attributes: { tier: "gold" },
+                        created_at: "2026-11-18T10:20:30Z",
+                        ext_id: "card-4471-1",
+                        id: 12345,
+                        updated_at: "2026-11-18T10:20:30Z",
+                    },
+                    type: "loyalty_card",
+                },
+                {
+                    source: { id: 403, identifier: "crm-4472" },
+                    object: {
+                        attributes: { tier: "silver" },
+                        created_at: "2026-11-17T08:00:00Z",
+                        ext_id: "card-4472-1",
+                        id: 12346,
+                        updated_at: "2026-11-17T08:00:00Z",
+                    },
+                    type: "loyalty_card",
+                },
+            ],
+            offset: 0,
+            errors: [{ identifier: "crm-9999", code: "not_found", message: "no contact matches this ext_id" }],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/objects/vehicle/associated-records")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.customObjects.getAssociatedRecords({
+            object_type: "vehicle",
+            id: 16789,
+            ext_id: "507f1f77bc",
+            email: "jane.doe@example.com",
+            sms: "33612345678",
+            limit: 100,
+            offset: 0,
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("getAssociatedRecords (3)", async () => {
         const server = mockServerPool.createServer();
         mockOauth2(server);
 
@@ -673,7 +739,7 @@ describe("CustomObjectsClient", () => {
         }).rejects.toThrow(Brevo.BadRequestError);
     });
 
-    test("getAssociatedRecords (3)", async () => {
+    test("getAssociatedRecords (4)", async () => {
         const server = mockServerPool.createServer();
         mockOauth2(server);
 
@@ -702,7 +768,7 @@ describe("CustomObjectsClient", () => {
         }).rejects.toThrow(Brevo.NotFoundError);
     });
 
-    test("getAssociatedRecords (4)", async () => {
+    test("getAssociatedRecords (5)", async () => {
         const server = mockServerPool.createServer();
         mockOauth2(server);
 

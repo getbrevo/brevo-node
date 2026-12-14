@@ -93,7 +93,7 @@ export class TierClient {
                 case 404:
                     throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
                 case 409:
-                    throw new Brevo.ConflictError(_response.error.body as Brevo.ErrorModel, _response.rawResponse);
+                    throw new Brevo.ConflictError(_response.error.body as unknown, _response.rawResponse);
                 case 422:
                     throw new Brevo.UnprocessableEntityError(
                         _response.error.body as Brevo.ErrorModel,
@@ -289,7 +289,7 @@ export class TierClient {
                 case 404:
                     throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
                 case 409:
-                    throw new Brevo.ConflictError(_response.error.body as Brevo.ErrorModel, _response.rawResponse);
+                    throw new Brevo.ConflictError(_response.error.body as unknown, _response.rawResponse);
                 case 422:
                     throw new Brevo.UnprocessableEntityError(
                         _response.error.body as Brevo.ErrorModel,
@@ -574,7 +574,7 @@ export class TierClient {
                 case 404:
                     throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
                 case 409:
-                    throw new Brevo.ConflictError(_response.error.body as Brevo.ErrorModel, _response.rawResponse);
+                    throw new Brevo.ConflictError(_response.error.body as unknown, _response.rawResponse);
                 case 422:
                     throw new Brevo.UnprocessableEntityError(
                         _response.error.body as Brevo.ErrorModel,

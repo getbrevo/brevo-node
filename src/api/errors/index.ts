@@ -1,5 +1,6 @@
 export * from "./BadRequestError.js";
 export * from "./ConflictError.js";
+export * from "./ContentTooLargeError.js";
 export * from "./ExpectationFailedError.js";
 export * from "./FailedDependencyError.js";
 export * from "./ForbiddenError.js";
@@ -8,6 +9,7 @@ export * from "./MethodNotAllowedError.js";
 export * from "./NotFoundError.js";
 export * from "./PaymentRequiredError.js";
 export * from "./PreconditionFailedError.js";
+export * from "./ServiceUnavailableError.js";
 export * from "./TooEarlyError.js";
 export * from "./TooManyRequestsError.js";
 export * from "./UnauthorizedError.js";
