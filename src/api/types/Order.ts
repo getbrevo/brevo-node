@@ -7,21 +7,23 @@ export interface Order {
     billing?: Order.Billing | undefined;
     /** Coupons applied to the order. Stored case insensitive. */
     coupons?: string[] | undefined;
-    /** Event occurrence UTC date-time (YYYY-MM-DDTHH:mm:ssZ), when order is actually created. */
+    /** UTC date-time when the order was created, in ISO 8601 format ending in `Z` (for example `2021-07-29T20:59:23Z`). Fractional seconds are accepted (`2021-07-29T20:59:23.383Z`). Timezone offsets such as `+01:00` are not supported: convert the date to UTC first. */
     createdAt: string;
     /** Unique ID of the order. */
     id: string;
     /** Identifies the contact associated with the order. */
     identifiers?: Order.Identifiers | undefined;
-    /** Meta data of order to store additional detail such as custom message, customer type, source. */
-    metaInfo?: Record<string, Order.MetaInfo.Value> | undefined;
     products: Order.Products.Item[];
+    /** Shipping details of an order, when the recipient or ship-to address differs from billing. */
+    shipping?: Order.Shipping | undefined;
     /** State of the order. */
     status: string;
     /** ID of store where the order is placed */
     storeId?: string | undefined;
-    /** Event updated UTC date-time (YYYY-MM-DDTHH:mm:ssZ), when the status of the order is actually changed/updated. */
+    /** UTC date-time when the order status was last changed, in ISO 8601 format ending in `Z` (for example `2021-07-30T10:59:23Z`). Fractional seconds are accepted (`2021-07-30T10:59:23.383Z`). Timezone offsets such as `+01:00` are not supported: convert the date to UTC first. */
     updatedAt: string;
+    /** Additional order details such as a custom message, customer type or source. Values can be strings, numbers or booleans. Strings in RFC 3339 format (for example `2021-07-29T20:59:23Z`) are stored as dates. */
+    metaInfo?: Record<string, Order.MetaInfo.Value> | undefined;
 }
 
 export namespace Order {
@@ -41,9 +43,9 @@ export namespace Order {
         paymentMethod?: string | undefined;
         /** Billing phone number. */
         phone?: string | undefined;
-        /** Postcode for delivery and billing. */
+        /** Billing postcode. */
         postCode?: string | undefined;
-        /** Exact region (state/province) for delivery and billing. */
+        /** Exact region (state/province) for billing. */
         region?: string | undefined;
     }
 
@@ -61,10 +63,6 @@ export namespace Order {
         phone_id?: string | undefined;
     }
 
-    export namespace MetaInfo {
-        export type Value = string | number | boolean;
-    }
-
     export type Products = Products.Item[];
 
     export namespace Products {
@@ -76,6 +74,8 @@ export namespace Order {
             price: number;
             /** ID of the product. */
             productId: string;
+            /** Stock Keeping Unit identifier for the product line item. Stored as sent: it is not matched against the product catalog. */
+            sku?: string | undefined;
             /** Product ID of the red color shirts. */
             variantId?: string | undefined;
             /**
@@ -91,5 +91,31 @@ export namespace Order {
              */
             quantityFloat?: number | undefined;
         }
+    }
+
+    /**
+     * Shipping details of an order, when the recipient or ship-to address differs from billing.
+     */
+    export interface Shipping {
+        /** Full shipping address. */
+        address?: string | undefined;
+        /** Exact city of the address. */
+        city?: string | undefined;
+        /** Shipping country name. */
+        country?: string | undefined;
+        /** Shipping country 2-letter ISO code. */
+        countryCode?: string | undefined;
+        /** Name of the shipping recipient. */
+        name?: string | undefined;
+        /** Phone number to contact for shipping questions. If invalid, it is dropped and the order is still accepted. Unlike `billing.phone`, it is never used to identify the contact. */
+        phone?: string | undefined;
+        /** Shipping postcode. */
+        postCode?: string | undefined;
+        /** Exact region (state/province) for shipping. */
+        region?: string | undefined;
+    }
+
+    export namespace MetaInfo {
+        export type Value = string | number | boolean;
     }
 }

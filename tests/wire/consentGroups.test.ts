@@ -242,7 +242,7 @@ describe("ConsentGroupsClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { name: "name", signupMode: "manual" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -525,7 +525,7 @@ describe("ConsentGroupsClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = {};
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()

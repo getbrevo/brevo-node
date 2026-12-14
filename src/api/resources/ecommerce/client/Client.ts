@@ -821,7 +821,7 @@ export class EcommerceClient {
     }
 
     /**
-     * Get all the orders
+     * Returns the orders stored in your account. Each update sent for an order (for example a status change) is returned as a separate entry, so several entries can share the same `id`.
      *
      * @param {Brevo.GetOrdersRequest} request
      * @param {EcommerceClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -844,11 +844,12 @@ export class EcommerceClient {
         request: Brevo.GetOrdersRequest = {},
         requestOptions?: EcommerceClient.RequestOptions,
     ): Promise<core.WithRawResponse<unknown>> {
-        const { limit, offset, sort, modifiedSince, createdSince } = request;
+        const { limit, offset, sort, secondarySortByModifiedAt, modifiedSince, createdSince } = request;
         const _queryParams: Record<string, unknown> = {
             limit,
             offset,
             sort: sort != null ? sort : undefined,
+            secondarySortByModifiedAt,
             modifiedSince,
             createdSince,
         };
@@ -899,7 +900,7 @@ export class EcommerceClient {
     }
 
     /**
-     * Manages the transactional status of the order
+     * Creates an order or records a change to an existing order, identified by `id`. Each call is stored as a new entry for the order rather than replacing the previous one, so [Get order details](/reference/get-orders) can return several entries with the same `id` (one per status change or other update). Orders sent to this endpoint are processed as live data and can trigger automation workflows. To import past orders without triggering workflows, use [Create orders in batch](/reference/create-batch-order) with `historical: true`.
      *
      * @param {Brevo.Order} request
      * @param {EcommerceClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -978,7 +979,7 @@ export class EcommerceClient {
     }
 
     /**
-     * Create multiple orders at one time instead of one order at a time
+     * Creates multiple orders in one request instead of one order at a time. Each order is stored as a new entry rather than replacing a previous order with the same `id`, so [Get order details](/reference/get-orders) can return several entries with the same `id`.
      *
      * @param {Brevo.CreateBatchOrderRequest} request
      * @param {EcommerceClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -1482,5 +1483,500 @@ export class EcommerceClient {
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/products/{id}/alerts/{type}");
+    }
+
+    /**
+     * Remove a product from a wishlist and generate a `wishlist_item_removed` event. The request is processed asynchronously; removing a product that is not in the wishlist has no effect.
+     *
+     * @param {Brevo.RemoveWishlistItemRequest} request
+     * @param {EcommerceClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.UnauthorizedError}
+     * @throws {@link Brevo.ForbiddenError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.ecommerce.removeWishlistItem({
+     *         id: "id",
+     *         productId: "productId"
+     *     })
+     */
+    public removeWishlistItem(
+        request: Brevo.RemoveWishlistItemRequest,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__removeWishlistItem(request, requestOptions));
+    }
+
+    private async __removeWishlistItem(
+        request: Brevo.RemoveWishlistItemRequest,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const { id, productId, variantId, storeId } = request;
+        const _queryParams: Record<string, unknown> = {
+            variantId,
+            storeId,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                `wishlists/${core.url.encodePathParam(id, errors.BrevoError)}/items/${core.url.encodePathParam(productId, errors.BrevoError)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new Brevo.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
+            "/wishlists/{id}/items/{productId}",
+        );
+    }
+
+    /**
+     * Add a product to a wishlist of a contact. If the wishlist does not exist it is created. If the product is already in the wishlist, its quantity is updated. The request is processed asynchronously and generates a `wishlist_item_added` event when the product is new in the wishlist.
+     *
+     * @param {Brevo.AddWishlistItemRequest} request
+     * @param {EcommerceClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.UnauthorizedError}
+     * @throws {@link Brevo.ForbiddenError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.ecommerce.addWishlistItem({
+     *         id: "id",
+     *         productId: "productId",
+     *         identifiers: {
+     *             "key": "value"
+     *         }
+     *     })
+     */
+    public addWishlistItem(
+        request: Brevo.AddWishlistItemRequest,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__addWishlistItem(request, requestOptions));
+    }
+
+    private async __addWishlistItem(
+        request: Brevo.AddWishlistItemRequest,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const { id, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                `wishlists/${core.url.encodePathParam(id, errors.BrevoError)}/items`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new Brevo.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/wishlists/{id}/items");
+    }
+
+    /**
+     * Create a wishlist for a contact, or replace it with the state sent in the request: products missing from `items` are removed from the wishlist. A contact can have several wishlists per store. The request is processed asynchronously. A `wishlist_item_added` or `wishlist_item_removed` event is generated for each product added or removed, unless `historical` is `true`.
+     *
+     * @param {Brevo.Wishlist} request
+     * @param {EcommerceClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.UnauthorizedError}
+     * @throws {@link Brevo.ForbiddenError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.ecommerce.createUpdateWishlist({
+     *         id: "id",
+     *         identifiers: {
+     *             "key": "value"
+     *         },
+     *         name: "name"
+     *     })
+     */
+    public createUpdateWishlist(
+        request: Brevo.Wishlist,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__createUpdateWishlist(request, requestOptions));
+    }
+
+    private async __createUpdateWishlist(
+        request: Brevo.Wishlist,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const { id, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                `wishlists/${core.url.encodePathParam(id, errors.BrevoError)}`,
+            ),
+            method: "PUT",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new Brevo.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "PUT", "/wishlists/{id}");
+    }
+
+    /**
+     * Delete a wishlist and its products. A `wishlist_item_removed` event is generated for each product of the wishlist. The request is processed asynchronously; deleting a wishlist that does not exist has no effect.
+     *
+     * @param {Brevo.DeleteWishlistRequest} request
+     * @param {EcommerceClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.UnauthorizedError}
+     * @throws {@link Brevo.ForbiddenError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.ecommerce.deleteWishlist({
+     *         id: "id"
+     *     })
+     */
+    public deleteWishlist(
+        request: Brevo.DeleteWishlistRequest,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__deleteWishlist(request, requestOptions));
+    }
+
+    private async __deleteWishlist(
+        request: Brevo.DeleteWishlistRequest,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const { id, storeId } = request;
+        const _queryParams: Record<string, unknown> = {
+            storeId,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                `wishlists/${core.url.encodePathParam(id, errors.BrevoError)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new Brevo.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "DELETE", "/wishlists/{id}");
+    }
+
+    /**
+     * Create or replace up to 100 wishlists in one request. Each wishlist follows the same rules as `PUT /wishlists/{id}`. The request is processed asynchronously.
+     *
+     * @param {Brevo.CreateUpdateBatchWishlistRequest} request
+     * @param {EcommerceClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.UnauthorizedError}
+     * @throws {@link Brevo.ForbiddenError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.ecommerce.createUpdateBatchWishlist({
+     *         wishlists: []
+     *     })
+     */
+    public createUpdateBatchWishlist(
+        request: Brevo.CreateUpdateBatchWishlistRequest,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__createUpdateBatchWishlist(request, requestOptions));
+    }
+
+    private async __createUpdateBatchWishlist(
+        request: Brevo.CreateUpdateBatchWishlistRequest,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                "wishlists/batch",
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new Brevo.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/wishlists/batch");
+    }
+
+    /**
+     * Return all the wishlists of a contact with their products, optionally limited to one store. Returns an empty list when the contact is unknown or has no wishlist.
+     *
+     * @param {Brevo.GetWishlistsRequest} request
+     * @param {EcommerceClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.UnauthorizedError}
+     * @throws {@link Brevo.ForbiddenError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.ecommerce.getWishlists()
+     */
+    public getWishlists(
+        request: Brevo.GetWishlistsRequest = {},
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): core.HttpResponsePromise<Brevo.GetWishlistsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getWishlists(request, requestOptions));
+    }
+
+    private async __getWishlists(
+        request: Brevo.GetWishlistsRequest = {},
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Brevo.GetWishlistsResponse>> {
+        const { email_id: emailId, phone_id: phoneId, ext_id: extId, storeId } = request;
+        const _queryParams: Record<string, unknown> = {
+            email_id: emailId,
+            phone_id: phoneId,
+            ext_id: extId,
+            storeId,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                "wishlists",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Brevo.GetWishlistsResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new Brevo.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/wishlists");
     }
 }

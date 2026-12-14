@@ -1,6 +1,6 @@
 {
     "name": "@getbrevo/brevo",
-    "version": "6.2.0",
+    "version": "6.3.0",
     "private": false,
     "repository": {
         "type": "git",
@@ -264,6 +264,17 @@
             },
             "default": "./dist/cjs/api/resources/wallet/exports.js"
         },
+        "./automation": {
+            "import": {
+                "types": "./dist/esm/api/resources/automation/exports.d.mts",
+                "default": "./dist/esm/api/resources/automation/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/automation/exports.d.ts",
+                "default": "./dist/cjs/api/resources/automation/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/automation/exports.js"
+        },
         "./emailCampaigns": {
             "import": {
                 "types": "./dist/esm/api/resources/emailCampaigns/exports.d.mts",
@@ -396,6 +407,28 @@
             },
             "default": "./dist/cjs/api/resources/smsTemplates/exports.js"
         },
+        "./branding": {
+            "import": {
+                "types": "./dist/esm/api/resources/branding/exports.d.mts",
+                "default": "./dist/esm/api/resources/branding/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/branding/exports.d.ts",
+                "default": "./dist/cjs/api/resources/branding/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/branding/exports.js"
+        },
+        "./emailEditor": {
+            "import": {
+                "types": "./dist/esm/api/resources/emailEditor/exports.d.mts",
+                "default": "./dist/esm/api/resources/emailEditor/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/emailEditor/exports.d.ts",
+                "default": "./dist/cjs/api/resources/emailEditor/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/emailEditor/exports.js"
+        },
         "./oAuth": {
             "import": {
                 "types": "./dist/esm/api/resources/oAuth/exports.d.mts",
@@ -456,5 +489,6 @@
         "name": "Brevo",
         "url": "https://brevo.com",
         "email": "support@brevo.com"
-    }
+    },
+    "license": "MIT"
 }
