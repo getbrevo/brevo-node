@@ -1417,6 +1417,850 @@ describe("MasterAccountClient", () => {
         }).rejects.toThrow(Brevo.ForbiddenError);
     });
 
+    test("listSubAccountApiKeys (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            keys: [
+                {
+                    key: "**********aB3xY9",
+                    name: "Production key",
+                    identifier: "aB3xY9",
+                    status: "active",
+                    email: "user@example.com",
+                    is_mcp: false,
+                    mcp_key: "mcp_key",
+                    created_date: "2026-01-15T10:30:00Z",
+                    updated_date: "2026-01-20T14:30:00Z",
+                    last_used_date: "2026-01-25T09:00:00Z",
+                    expiry_at: "2026-12-31T23:59:59Z",
+                    access_mode: "full",
+                    privileges: [{ resource: "contacts" }],
+                },
+            ],
+            count: 2,
+        };
+
+        server
+            .mockEndpoint()
+            .get("/corporate/subAccount/1000000/key")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.masterAccount.listSubAccountApiKeys({
+            subAccountId: 1000000,
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("listSubAccountApiKeys (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/corporate/subAccount/1000000/key")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.listSubAccountApiKeys({
+                subAccountId: 1000000,
+            });
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("listSubAccountApiKeys (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/corporate/subAccount/1000000/key")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.listSubAccountApiKeys({
+                subAccountId: 1000000,
+            });
+        }).rejects.toThrow(Brevo.ForbiddenError);
+    });
+
+    test("listSubAccountApiKeys (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/corporate/subAccount/1000000/key")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.listSubAccountApiKeys({
+                subAccountId: 1000000,
+            });
+        }).rejects.toThrow(Brevo.NotFoundError);
+    });
+
+    test("listSubAccountApiKeys (5)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { message: "message" };
+
+        server
+            .mockEndpoint()
+            .get("/corporate/subAccount/1000000/key")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.listSubAccountApiKeys({
+                subAccountId: 1000000,
+            });
+        }).rejects.toThrow(Brevo.ServiceUnavailableError);
+    });
+
+    test("createSubAccountApiKey (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { name: "Production key" };
+        const rawResponseBody = {
+            key: "**********aB3xY9",
+            name: "Production key",
+            identifier: "aB3xY9",
+            status: "active",
+            email: "user@example.com",
+            is_mcp: false,
+            mcp_key: "mcp_key",
+            created_date: "2026-01-15T10:30:00Z",
+            updated_date: "2026-01-20T14:30:00Z",
+            last_used_date: "2026-01-25T09:00:00Z",
+            expiry_at: "2026-12-31T23:59:59Z",
+            access_mode: "full",
+            privileges: [{ resource: "contacts", action: "read" }],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/corporate/subAccount/1000000/key")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.masterAccount.createSubAccountApiKey({
+            subAccountId: 1000000,
+            name: "Production key",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("createSubAccountApiKey (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { name: "x" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/corporate/subAccount/1000000/key")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.createSubAccountApiKey({
+                subAccountId: 1000000,
+                name: "x",
+            });
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("createSubAccountApiKey (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { name: "x" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/corporate/subAccount/1000000/key")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.createSubAccountApiKey({
+                subAccountId: 1000000,
+                name: "x",
+            });
+        }).rejects.toThrow(Brevo.ForbiddenError);
+    });
+
+    test("createSubAccountApiKey (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { name: "x" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/corporate/subAccount/1000000/key")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.createSubAccountApiKey({
+                subAccountId: 1000000,
+                name: "x",
+            });
+        }).rejects.toThrow(Brevo.NotFoundError);
+    });
+
+    test("createSubAccountApiKey (5)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { name: "x" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/corporate/subAccount/1000000/key")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.createSubAccountApiKey({
+                subAccountId: 1000000,
+                name: "x",
+            });
+        }).rejects.toThrow(Brevo.ConflictError);
+    });
+
+    test("getSubAccountApiKey (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {
+            key: "**********aB3xY9",
+            name: "Production key",
+            identifier: "aB3xY9",
+            status: "active",
+            email: "user@example.com",
+            is_mcp: false,
+            mcp_key: "mcp_key",
+            created_date: "2026-01-15T10:30:00Z",
+            updated_date: "2026-01-20T14:30:00Z",
+            last_used_date: "2026-01-25T09:00:00Z",
+            expiry_at: "2026-12-31T23:59:59Z",
+            access_mode: "full",
+            privileges: [{ resource: "contacts", action: "read" }],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/corporate/subAccount/1000000/key/aB3xY9")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.masterAccount.getSubAccountApiKey({
+            subAccountId: 1000000,
+            keyId: "aB3xY9",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("getSubAccountApiKey (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/corporate/subAccount/1000000/key/keyId")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.getSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("getSubAccountApiKey (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/corporate/subAccount/1000000/key/keyId")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.getSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.ForbiddenError);
+    });
+
+    test("getSubAccountApiKey (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/corporate/subAccount/1000000/key/keyId")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.getSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.NotFoundError);
+    });
+
+    test("getSubAccountApiKey (5)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { message: "message" };
+
+        server
+            .mockEndpoint()
+            .get("/corporate/subAccount/1000000/key/keyId")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.getSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.ServiceUnavailableError);
+    });
+
+    test("updateSubAccountApiKey (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { name: "Renamed key", status: "inactive" };
+        const rawResponseBody = {
+            key: "**********aB3xY9",
+            name: "Production key",
+            identifier: "aB3xY9",
+            status: "active",
+            email: "user@example.com",
+            is_mcp: false,
+            mcp_key: "mcp_key",
+            created_date: "2026-01-15T10:30:00Z",
+            updated_date: "2026-01-20T14:30:00Z",
+            last_used_date: "2026-01-25T09:00:00Z",
+            expiry_at: "2026-12-31T23:59:59Z",
+            access_mode: "full",
+            privileges: [{ resource: "contacts", action: "read" }],
+        };
+
+        server
+            .mockEndpoint()
+            .put("/corporate/subAccount/1000000/key/aB3xY9")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.masterAccount.updateSubAccountApiKey({
+            subAccountId: 1000000,
+            keyId: "aB3xY9",
+            name: "Renamed key",
+            status: "inactive",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("updateSubAccountApiKey (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .put("/corporate/subAccount/1000000/key/keyId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.updateSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("updateSubAccountApiKey (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .put("/corporate/subAccount/1000000/key/keyId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.updateSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.ForbiddenError);
+    });
+
+    test("updateSubAccountApiKey (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .put("/corporate/subAccount/1000000/key/keyId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.updateSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.NotFoundError);
+    });
+
+    test("updateSubAccountApiKey (5)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .put("/corporate/subAccount/1000000/key/keyId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.updateSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.ConflictError);
+    });
+
+    test("updateSubAccountApiKey (6)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = { message: "message" };
+
+        server
+            .mockEndpoint()
+            .put("/corporate/subAccount/1000000/key/keyId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.updateSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.ServiceUnavailableError);
+    });
+
+    test("deleteSubAccountApiKey (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { status: "ok" };
+
+        server
+            .mockEndpoint()
+            .delete("/corporate/subAccount/1000000/key/aB3xY9")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.masterAccount.deleteSubAccountApiKey({
+            subAccountId: 1000000,
+            keyId: "aB3xY9",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("deleteSubAccountApiKey (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .delete("/corporate/subAccount/1000000/key/keyId")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.deleteSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("deleteSubAccountApiKey (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .delete("/corporate/subAccount/1000000/key/keyId")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.deleteSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.ForbiddenError);
+    });
+
+    test("deleteSubAccountApiKey (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .delete("/corporate/subAccount/1000000/key/keyId")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.deleteSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.NotFoundError);
+    });
+
+    test("deleteSubAccountApiKey (5)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { message: "message" };
+
+        server
+            .mockEndpoint()
+            .delete("/corporate/subAccount/1000000/key/keyId")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.masterAccount.deleteSubAccountApiKey({
+                subAccountId: 1000000,
+                keyId: "keyId",
+            });
+        }).rejects.toThrow(Brevo.ServiceUnavailableError);
+    });
+
     test("updateSubAccountsPlan (1)", async () => {
         const server = mockServerPool.createServer();
         mockOauth2(server);

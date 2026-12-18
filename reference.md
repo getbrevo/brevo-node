@@ -1471,6 +1471,337 @@ await client.masterAccount.updateSubAccountPlan({
 </dl>
 </details>
 
+<details><summary><code>client.masterAccount.<a href="/src/api/resources/masterAccount/client/Client.ts">listSubAccountApiKeys</a>({ ...params }) -> Brevo.CorporateSubAccountApiKeyList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns every API v3 key of the sub-account. Deleted keys are not returned. Only the master account can call this endpoint, and the sub-account must belong to it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.masterAccount.listSubAccountApiKeys({
+    subAccountId: 1000000
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Brevo.ListSubAccountApiKeysRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MasterAccountClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.masterAccount.<a href="/src/api/resources/masterAccount/client/Client.ts">createSubAccountApiKey</a>({ ...params }) -> Brevo.CorporateSubAccountApiKey</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Creates an API v3 key on the sub-account. The response is the only one that contains the full key value: store it, it cannot be retrieved later. The creator of the key (`email`) is the owner account of the sub-account. Key names are unique on a sub-account. This endpoint supersedes `POST /corporate/subAccount/key`, which stays available.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.masterAccount.createSubAccountApiKey({
+    subAccountId: 1000000,
+    name: "Production key"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Brevo.CreateSubAccountApiKeyRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MasterAccountClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.masterAccount.<a href="/src/api/resources/masterAccount/client/Client.ts">getSubAccountApiKey</a>({ ...params }) -> Brevo.CorporateSubAccountApiKey</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns a single API v3 key of the sub-account. Only the master account can call this endpoint, and the sub-account must belong to it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.masterAccount.getSubAccountApiKey({
+    subAccountId: 1000000,
+    keyId: "aB3xY9"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Brevo.GetSubAccountApiKeyRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MasterAccountClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.masterAccount.<a href="/src/api/resources/masterAccount/client/Client.ts">updateSubAccountApiKey</a>({ ...params }) -> Brevo.CorporateSubAccountApiKey</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Updates the details and/or the status of an API v3 key of the sub-account, and returns the full key. Every field is optional but at least one is required; omitted or null fields are left unchanged, and an expiry cannot be cleared. To delete a key, use the delete endpoint. A change the key service rejects (a status equal to the current one, a key that is already deleted or read-only) is returned as a 400 with the reason in `message`. When both a status and details are sent, the status is saved first and the details second. The two steps are not atomic: if the details change fails, the new status stays saved.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.masterAccount.updateSubAccountApiKey({
+    subAccountId: 1000000,
+    keyId: "aB3xY9",
+    name: "Renamed key",
+    status: "inactive"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Brevo.UpdateSubAccountApiKeyRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MasterAccountClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.masterAccount.<a href="/src/api/resources/masterAccount/client/Client.ts">deleteSubAccountApiKey</a>({ ...params }) -> Brevo.DeleteSubAccountApiKeyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Permanently deletes an API v3 key of the sub-account. This cannot be undone. Deleting a key that does not exist, or that is already deleted, returns a 404.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.masterAccount.deleteSubAccountApiKey({
+    subAccountId: 1000000,
+    keyId: "aB3xY9"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Brevo.DeleteSubAccountApiKeyRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `MasterAccountClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.masterAccount.<a href="/src/api/resources/masterAccount/client/Client.ts">updateSubAccountsPlan</a>({ ...params }) -> void</code></summary>
 <dl>
 <dd>

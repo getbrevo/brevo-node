@@ -20,6 +20,8 @@ export * from "./ConsentGroupsListResponse.js";
 export * from "./ContactErrorModel.js";
 export * from "./ConversationsMessage.js";
 export * from "./ConversionSourceMetrics.js";
+export * from "./CorporateSubAccountApiKey.js";
+export * from "./CorporateSubAccountApiKeyList.js";
 export * from "./CreateUpdateFolder.js";
 export * from "./Deal.js";
 export * from "./ErrorModel.js";
