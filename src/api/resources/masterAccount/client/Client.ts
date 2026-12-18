@@ -1543,6 +1543,448 @@ export class MasterAccountClient {
     }
 
     /**
+     * Returns every API v3 key of the sub-account. Deleted keys are not returned. Only the master account can call this endpoint, and the sub-account must belong to it.
+     *
+     * @param {Brevo.ListSubAccountApiKeysRequest} request
+     * @param {MasterAccountClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.ForbiddenError}
+     * @throws {@link Brevo.NotFoundError}
+     * @throws {@link Brevo.ServiceUnavailableError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.masterAccount.listSubAccountApiKeys({
+     *         subAccountId: 1000000
+     *     })
+     */
+    public listSubAccountApiKeys(
+        request: Brevo.ListSubAccountApiKeysRequest,
+        requestOptions?: MasterAccountClient.RequestOptions,
+    ): core.HttpResponsePromise<Brevo.CorporateSubAccountApiKeyList> {
+        return core.HttpResponsePromise.fromPromise(this.__listSubAccountApiKeys(request, requestOptions));
+    }
+
+    private async __listSubAccountApiKeys(
+        request: Brevo.ListSubAccountApiKeysRequest,
+        requestOptions?: MasterAccountClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Brevo.CorporateSubAccountApiKeyList>> {
+        const { subAccountId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                `corporate/subAccount/${core.url.encodePathParam(subAccountId, errors.BrevoError)}/key`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Brevo.CorporateSubAccountApiKeyList, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                case 503:
+                    throw new Brevo.ServiceUnavailableError(
+                        _response.error.body as Brevo.ErrorModel,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/corporate/subAccount/{subAccountId}/key",
+        );
+    }
+
+    /**
+     * Creates an API v3 key on the sub-account. The response is the only one that contains the full key value: store it, it cannot be retrieved later. The creator of the key (`email`) is the owner account of the sub-account. Key names are unique on a sub-account. This endpoint supersedes `POST /corporate/subAccount/key`, which stays available.
+     *
+     * @param {Brevo.CreateSubAccountApiKeyRequest} request
+     * @param {MasterAccountClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.ForbiddenError}
+     * @throws {@link Brevo.NotFoundError}
+     * @throws {@link Brevo.ConflictError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.masterAccount.createSubAccountApiKey({
+     *         subAccountId: 1000000,
+     *         name: "Production key"
+     *     })
+     */
+    public createSubAccountApiKey(
+        request: Brevo.CreateSubAccountApiKeyRequest,
+        requestOptions?: MasterAccountClient.RequestOptions,
+    ): core.HttpResponsePromise<Brevo.CorporateSubAccountApiKey> {
+        return core.HttpResponsePromise.fromPromise(this.__createSubAccountApiKey(request, requestOptions));
+    }
+
+    private async __createSubAccountApiKey(
+        request: Brevo.CreateSubAccountApiKeyRequest,
+        requestOptions?: MasterAccountClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Brevo.CorporateSubAccountApiKey>> {
+        const { subAccountId, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                `corporate/subAccount/${core.url.encodePathParam(subAccountId, errors.BrevoError)}/key`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Brevo.CorporateSubAccountApiKey, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                case 409:
+                    throw new Brevo.ConflictError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/corporate/subAccount/{subAccountId}/key",
+        );
+    }
+
+    /**
+     * Returns a single API v3 key of the sub-account. Only the master account can call this endpoint, and the sub-account must belong to it.
+     *
+     * @param {Brevo.GetSubAccountApiKeyRequest} request
+     * @param {MasterAccountClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.ForbiddenError}
+     * @throws {@link Brevo.NotFoundError}
+     * @throws {@link Brevo.ServiceUnavailableError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.masterAccount.getSubAccountApiKey({
+     *         subAccountId: 1000000,
+     *         keyId: "aB3xY9"
+     *     })
+     */
+    public getSubAccountApiKey(
+        request: Brevo.GetSubAccountApiKeyRequest,
+        requestOptions?: MasterAccountClient.RequestOptions,
+    ): core.HttpResponsePromise<Brevo.CorporateSubAccountApiKey> {
+        return core.HttpResponsePromise.fromPromise(this.__getSubAccountApiKey(request, requestOptions));
+    }
+
+    private async __getSubAccountApiKey(
+        request: Brevo.GetSubAccountApiKeyRequest,
+        requestOptions?: MasterAccountClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Brevo.CorporateSubAccountApiKey>> {
+        const { subAccountId, keyId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                `corporate/subAccount/${core.url.encodePathParam(subAccountId, errors.BrevoError)}/key/${core.url.encodePathParam(keyId, errors.BrevoError)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Brevo.CorporateSubAccountApiKey, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                case 503:
+                    throw new Brevo.ServiceUnavailableError(
+                        _response.error.body as Brevo.ErrorModel,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/corporate/subAccount/{subAccountId}/key/{keyId}",
+        );
+    }
+
+    /**
+     * Updates the details and/or the status of an API v3 key of the sub-account, and returns the full key. Every field is optional but at least one is required; omitted or null fields are left unchanged, and an expiry cannot be cleared. To delete a key, use the delete endpoint. A change the key service rejects (a status equal to the current one, a key that is already deleted or read-only) is returned as a 400 with the reason in `message`. When both a status and details are sent, the status is saved first and the details second. The two steps are not atomic: if the details change fails, the new status stays saved.
+     *
+     * @param {Brevo.UpdateSubAccountApiKeyRequest} request
+     * @param {MasterAccountClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.ForbiddenError}
+     * @throws {@link Brevo.NotFoundError}
+     * @throws {@link Brevo.ConflictError}
+     * @throws {@link Brevo.ServiceUnavailableError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.masterAccount.updateSubAccountApiKey({
+     *         subAccountId: 1000000,
+     *         keyId: "aB3xY9",
+     *         name: "Renamed key",
+     *         status: "inactive"
+     *     })
+     */
+    public updateSubAccountApiKey(
+        request: Brevo.UpdateSubAccountApiKeyRequest,
+        requestOptions?: MasterAccountClient.RequestOptions,
+    ): core.HttpResponsePromise<Brevo.CorporateSubAccountApiKey> {
+        return core.HttpResponsePromise.fromPromise(this.__updateSubAccountApiKey(request, requestOptions));
+    }
+
+    private async __updateSubAccountApiKey(
+        request: Brevo.UpdateSubAccountApiKeyRequest,
+        requestOptions?: MasterAccountClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Brevo.CorporateSubAccountApiKey>> {
+        const { subAccountId, keyId, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                `corporate/subAccount/${core.url.encodePathParam(subAccountId, errors.BrevoError)}/key/${core.url.encodePathParam(keyId, errors.BrevoError)}`,
+            ),
+            method: "PUT",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Brevo.CorporateSubAccountApiKey, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                case 409:
+                    throw new Brevo.ConflictError(_response.error.body as unknown, _response.rawResponse);
+                case 503:
+                    throw new Brevo.ServiceUnavailableError(
+                        _response.error.body as Brevo.ErrorModel,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PUT",
+            "/corporate/subAccount/{subAccountId}/key/{keyId}",
+        );
+    }
+
+    /**
+     * Permanently deletes an API v3 key of the sub-account. This cannot be undone. Deleting a key that does not exist, or that is already deleted, returns a 404.
+     *
+     * @param {Brevo.DeleteSubAccountApiKeyRequest} request
+     * @param {MasterAccountClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.ForbiddenError}
+     * @throws {@link Brevo.NotFoundError}
+     * @throws {@link Brevo.ServiceUnavailableError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.masterAccount.deleteSubAccountApiKey({
+     *         subAccountId: 1000000,
+     *         keyId: "aB3xY9"
+     *     })
+     */
+    public deleteSubAccountApiKey(
+        request: Brevo.DeleteSubAccountApiKeyRequest,
+        requestOptions?: MasterAccountClient.RequestOptions,
+    ): core.HttpResponsePromise<Brevo.DeleteSubAccountApiKeyResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__deleteSubAccountApiKey(request, requestOptions));
+    }
+
+    private async __deleteSubAccountApiKey(
+        request: Brevo.DeleteSubAccountApiKeyRequest,
+        requestOptions?: MasterAccountClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Brevo.DeleteSubAccountApiKeyResponse>> {
+        const { subAccountId, keyId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                `corporate/subAccount/${core.url.encodePathParam(subAccountId, errors.BrevoError)}/key/${core.url.encodePathParam(keyId, errors.BrevoError)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Brevo.DeleteSubAccountApiKeyResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                case 503:
+                    throw new Brevo.ServiceUnavailableError(
+                        _response.error.body as Brevo.ErrorModel,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
+            "/corporate/subAccount/{subAccountId}/key/{keyId}",
+        );
+    }
+
+    /**
      * This endpoint will update multiple sub-accounts plan. On the Corporate
      * solution new version v2, you can set an unlimited number of credits in your
      * sub-organization. Please pass the value “-1" to set the consumable in
