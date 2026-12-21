@@ -75,6 +75,8 @@ export * from "./program/types/index.js";
 export * from "./reward/client/requests/index.js";
 export * as reward from "./reward/index.js";
 export * from "./reward/types/index.js";
+export * from "./segments/client/requests/index.js";
+export * as segments from "./segments/index.js";
 export * from "./senders/client/requests/index.js";
 export * as senders from "./senders/index.js";
 export * from "./senders/types/index.js";

@@ -782,7 +782,7 @@ describe("EcommerceClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { code: "code" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1431,6 +1431,113 @@ describe("EcommerceClient", () => {
         }).rejects.toThrow(Brevo.NotFoundError);
     });
 
+    test("deleteProductAlerts (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        server.mockEndpoint().delete("/products/id/alerts").respondWith().statusCode(200).build();
+
+        const response = await client.ecommerce.deleteProductAlerts({
+            id: "id",
+        });
+        expect(response).toEqual(undefined);
+    });
+
+    test("deleteProductAlerts (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .delete("/products/id/alerts")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.deleteProductAlerts({
+                id: "id",
+            });
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("deleteProductAlerts (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .delete("/products/id/alerts")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.deleteProductAlerts({
+                id: "id",
+            });
+        }).rejects.toThrow(Brevo.UnauthorizedError);
+    });
+
+    test("deleteProductAlerts (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .delete("/products/id/alerts")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.deleteProductAlerts({
+                id: "id",
+            });
+        }).rejects.toThrow(Brevo.NotFoundError);
+    });
+
     test("createProductAlert (1)", async () => {
         const server = mockServerPool.createServer();
         mockOauth2(server);
@@ -1577,6 +1684,120 @@ describe("EcommerceClient", () => {
 
         await expect(async () => {
             return await client.ecommerce.createProductAlert({
+                id: "id",
+                type: "back_in_stock",
+            });
+        }).rejects.toThrow(Brevo.NotFoundError);
+    });
+
+    test("deleteProductAlert (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        server.mockEndpoint().delete("/products/id/alerts/back_in_stock").respondWith().statusCode(200).build();
+
+        const response = await client.ecommerce.deleteProductAlert({
+            id: "id",
+            type: "back_in_stock",
+            ext_id: "ExternalId",
+            email: "elly@example.com",
+            sms: "+91xxxxxxxxxx",
+        });
+        expect(response).toEqual(undefined);
+    });
+
+    test("deleteProductAlert (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .delete("/products/id/alerts/back_in_stock")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.deleteProductAlert({
+                id: "id",
+                type: "back_in_stock",
+            });
+        }).rejects.toThrow(Brevo.BadRequestError);
+    });
+
+    test("deleteProductAlert (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .delete("/products/id/alerts/back_in_stock")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.deleteProductAlert({
+                id: "id",
+                type: "back_in_stock",
+            });
+        }).rejects.toThrow(Brevo.UnauthorizedError);
+    });
+
+    test("deleteProductAlert (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockOauth2(server);
+
+        const client = new BrevoClient({
+            maxRetries: 0,
+            apiKey: "test",
+            clientId: "client_id",
+            clientSecret: "client_secret",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .delete("/products/id/alerts/back_in_stock")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ecommerce.deleteProductAlert({
                 id: "id",
                 type: "back_in_stock",
             });

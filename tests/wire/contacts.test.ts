@@ -89,7 +89,7 @@ describe("ContactsClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server.mockEndpoint().get("/contacts").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
 
@@ -810,7 +810,7 @@ describe("ContactsClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { customContactFilter: {} };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1909,7 +1909,7 @@ describe("ContactsClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()

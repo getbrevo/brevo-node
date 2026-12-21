@@ -1,6 +1,6 @@
 {
     "name": "@getbrevo/brevo",
-    "version": "6.4.0",
+    "version": "6.5.0",
     "private": false,
     "repository": {
         "type": "git",
@@ -274,6 +274,17 @@
                 "default": "./dist/cjs/api/resources/automation/exports.js"
             },
             "default": "./dist/cjs/api/resources/automation/exports.js"
+        },
+        "./segments": {
+            "import": {
+                "types": "./dist/esm/api/resources/segments/exports.d.mts",
+                "default": "./dist/esm/api/resources/segments/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/segments/exports.d.ts",
+                "default": "./dist/cjs/api/resources/segments/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/segments/exports.js"
         },
         "./emailCampaigns": {
             "import": {

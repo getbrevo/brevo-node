@@ -103,7 +103,7 @@ describe("EmailEditorClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { html: "html" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -133,7 +133,7 @@ describe("EmailEditorClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { html: "html" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -235,7 +235,7 @@ describe("EmailEditorClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { name: "name" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -265,7 +265,7 @@ describe("EmailEditorClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { name: "name" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -427,7 +427,7 @@ describe("EmailEditorClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = {};
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -457,7 +457,7 @@ describe("EmailEditorClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = {};
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()

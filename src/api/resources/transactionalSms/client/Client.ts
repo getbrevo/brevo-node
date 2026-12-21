@@ -170,10 +170,7 @@ export class TransactionalSmsClient {
                         _response.rawResponse,
                     );
                 case 429:
-                    throw new Brevo.TooManyRequestsError(
-                        _response.error.body as Brevo.ErrorModel,
-                        _response.rawResponse,
-                    );
+                    throw new Brevo.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
                 default:
                     throw new errors.BrevoError({
                         statusCode: _response.error.statusCode,

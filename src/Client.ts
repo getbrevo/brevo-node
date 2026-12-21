@@ -26,6 +26,7 @@ import { PaymentsClient } from "./api/resources/payments/client/Client.js";
 import { ProcessClient } from "./api/resources/process/client/Client.js";
 import { ProgramClient } from "./api/resources/program/client/Client.js";
 import { RewardClient } from "./api/resources/reward/client/Client.js";
+import { SegmentsClient } from "./api/resources/segments/client/Client.js";
 import { SendersClient } from "./api/resources/senders/client/Client.js";
 import { SmsCampaignsClient } from "./api/resources/smsCampaigns/client/Client.js";
 import { SmsTemplatesClient } from "./api/resources/smsTemplates/client/Client.js";
@@ -73,6 +74,7 @@ export class BrevoClient {
     protected _tier: TierClient | undefined;
     protected _wallet: WalletClient | undefined;
     protected _automation: AutomationClient | undefined;
+    protected _segments: SegmentsClient | undefined;
     protected _emailCampaigns: EmailCampaignsClient | undefined;
     protected _smsCampaigns: SmsCampaignsClient | undefined;
     protected _whatsAppCampaigns: WhatsAppCampaignsClient | undefined;
@@ -183,6 +185,10 @@ export class BrevoClient {
 
     public get automation(): AutomationClient {
         return (this._automation ??= new AutomationClient(this._options));
+    }
+
+    public get segments(): SegmentsClient {
+        return (this._segments ??= new SegmentsClient(this._options));
     }
 
     public get emailCampaigns(): EmailCampaignsClient {

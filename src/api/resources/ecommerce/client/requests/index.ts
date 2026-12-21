@@ -6,6 +6,8 @@ export type { CreateUpdateBatchProductsRequest } from "./CreateUpdateBatchProduc
 export type { CreateUpdateBatchWishlistRequest } from "./CreateUpdateBatchWishlistRequest.js";
 export type { CreateUpdateCategoryRequest } from "./CreateUpdateCategoryRequest.js";
 export type { CreateUpdateProductRequest } from "./CreateUpdateProductRequest.js";
+export type { DeleteProductAlertRequest } from "./DeleteProductAlertRequest.js";
+export type { DeleteProductAlertsRequest } from "./DeleteProductAlertsRequest.js";
 export type { DeleteWishlistRequest } from "./DeleteWishlistRequest.js";
 export type { GetCategoriesRequest } from "./GetCategoriesRequest.js";
 export type { GetCategoryInfoRequest } from "./GetCategoryInfoRequest.js";
