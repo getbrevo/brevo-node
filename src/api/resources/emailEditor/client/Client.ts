@@ -85,15 +85,9 @@ export class EmailEditorClient {
                 case 400:
                     throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
                 case 413:
-                    throw new Brevo.ContentTooLargeError(
-                        _response.error.body as Brevo.ErrorModel,
-                        _response.rawResponse,
-                    );
+                    throw new Brevo.ContentTooLargeError(_response.error.body as unknown, _response.rawResponse);
                 case 422:
-                    throw new Brevo.UnprocessableEntityError(
-                        _response.error.body as Brevo.ErrorModel,
-                        _response.rawResponse,
-                    );
+                    throw new Brevo.UnprocessableEntityError(_response.error.body as unknown, _response.rawResponse);
                 default:
                     throw new errors.BrevoError({
                         statusCode: _response.error.statusCode,
@@ -168,15 +162,9 @@ export class EmailEditorClient {
                 case 400:
                     throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
                 case 413:
-                    throw new Brevo.ContentTooLargeError(
-                        _response.error.body as Brevo.ErrorModel,
-                        _response.rawResponse,
-                    );
+                    throw new Brevo.ContentTooLargeError(_response.error.body as unknown, _response.rawResponse);
                 case 422:
-                    throw new Brevo.UnprocessableEntityError(
-                        _response.error.body as Brevo.ErrorModel,
-                        _response.rawResponse,
-                    );
+                    throw new Brevo.UnprocessableEntityError(_response.error.body as unknown, _response.rawResponse);
                 default:
                     throw new errors.BrevoError({
                         statusCode: _response.error.statusCode,
@@ -263,15 +251,9 @@ export class EmailEditorClient {
                 case 404:
                     throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
                 case 413:
-                    throw new Brevo.ContentTooLargeError(
-                        _response.error.body as Brevo.ErrorModel,
-                        _response.rawResponse,
-                    );
+                    throw new Brevo.ContentTooLargeError(_response.error.body as unknown, _response.rawResponse);
                 case 422:
-                    throw new Brevo.UnprocessableEntityError(
-                        _response.error.body as Brevo.ErrorModel,
-                        _response.rawResponse,
-                    );
+                    throw new Brevo.UnprocessableEntityError(_response.error.body as unknown, _response.rawResponse);
                 default:
                     throw new errors.BrevoError({
                         statusCode: _response.error.statusCode,

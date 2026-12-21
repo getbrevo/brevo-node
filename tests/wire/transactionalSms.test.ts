@@ -177,7 +177,7 @@ describe("TransactionalSmsClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { recipient: "recipient", sender: "sender" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()

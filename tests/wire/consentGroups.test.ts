@@ -114,7 +114,7 @@ describe("ConsentGroupsClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()

@@ -149,7 +149,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -322,7 +322,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -528,7 +528,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { name: "name", unit: "POINTS" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -732,7 +732,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -944,7 +944,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { name: "name", unit: "POINTS" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1159,7 +1159,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1361,7 +1361,7 @@ describe("BalanceClient", () => {
             transactionType: "credit",
             value: 1,
         };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1615,7 +1615,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1865,7 +1865,7 @@ describe("BalanceClient", () => {
             transactionType: "credit",
             value: 1,
         };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -2065,7 +2065,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -2253,7 +2253,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -2454,7 +2454,7 @@ describe("BalanceClient", () => {
             dueAt: "dueAt",
             source: "engine",
         };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -2653,7 +2653,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -2850,7 +2850,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { balanceDefinitionId: "balanceDefinitionId" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -3057,7 +3057,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -3264,7 +3264,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { amount: 1.1, balanceDefinitionId: "balanceDefinitionId" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -3465,7 +3465,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -3662,7 +3662,7 @@ describe("BalanceClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()

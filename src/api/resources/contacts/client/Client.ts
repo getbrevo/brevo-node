@@ -95,10 +95,7 @@ export class ContactsClient {
                 case 400:
                     throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
                 case 429:
-                    throw new Brevo.TooManyRequestsError(
-                        _response.error.body as Brevo.ErrorModel,
-                        _response.rawResponse,
-                    );
+                    throw new Brevo.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
                 default:
                     throw new errors.BrevoError({
                         statusCode: _response.error.statusCode,
@@ -781,10 +778,7 @@ export class ContactsClient {
                 case 400:
                     throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
                 case 429:
-                    throw new Brevo.TooManyRequestsError(
-                        _response.error.body as Brevo.ErrorModel,
-                        _response.rawResponse,
-                    );
+                    throw new Brevo.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
                 default:
                     throw new errors.BrevoError({
                         statusCode: _response.error.statusCode,
@@ -1779,10 +1773,7 @@ export class ContactsClient {
                 case 404:
                     throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
                 case 429:
-                    throw new Brevo.TooManyRequestsError(
-                        _response.error.body as Brevo.ErrorModel,
-                        _response.rawResponse,
-                    );
+                    throw new Brevo.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
                 default:
                     throw new errors.BrevoError({
                         statusCode: _response.error.statusCode,

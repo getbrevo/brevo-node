@@ -167,7 +167,7 @@ describe("WalletClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -376,7 +376,7 @@ describe("WalletClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = {};
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()

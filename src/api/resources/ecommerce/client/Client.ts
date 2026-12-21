@@ -799,10 +799,7 @@ export class EcommerceClient {
                 case 403:
                     throw new Brevo.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
                 case 422:
-                    throw new Brevo.UnprocessableEntityError(
-                        _response.error.body as Brevo.ErrorModel,
-                        _response.rawResponse,
-                    );
+                    throw new Brevo.UnprocessableEntityError(_response.error.body as unknown, _response.rawResponse);
                 default:
                     throw new errors.BrevoError({
                         statusCode: _response.error.statusCode,
@@ -1404,6 +1401,81 @@ export class EcommerceClient {
     }
 
     /**
+     * Remove every contact waiting for an alert on a product, for example when the product is discontinued and will never be back in stock. The contacts are not notified. Returns a `404` error if the product ID does not exist. The alerts are removed in batches, so a `500` error can be returned after part of them is already deleted. The call is idempotent: retry it until it returns `204`.
+     *
+     * @param {Brevo.DeleteProductAlertsRequest} request
+     * @param {EcommerceClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.UnauthorizedError}
+     * @throws {@link Brevo.NotFoundError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.ecommerce.deleteProductAlerts({
+     *         id: "id"
+     *     })
+     */
+    public deleteProductAlerts(
+        request: Brevo.DeleteProductAlertsRequest,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__deleteProductAlerts(request, requestOptions));
+    }
+
+    private async __deleteProductAlerts(
+        request: Brevo.DeleteProductAlertsRequest,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const { id } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                `products/${core.url.encodePathParam(id, errors.BrevoError)}/alerts`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new Brevo.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "DELETE", "/products/{id}/alerts");
+    }
+
+    /**
      * Register a contact to receive an alert for a specific product event, such as `back_in_stock`. At least one contact identifier (`ext_id`, `email`, or `sms`) must be provided; when multiple are given, priority is `ext_id` > `email` > `sms`. Returns a `404` error if the product ID does not exist, and a `403` error if product alerts are not enabled for the account.
      *
      * @param {Brevo.CreateProductAlertRequest} request
@@ -1483,6 +1555,99 @@ export class EcommerceClient {
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/products/{id}/alerts/{type}");
+    }
+
+    /**
+     * Remove a contact from the alert of a specific product, for example when a shopper no longer wants a `back_in_stock` notification. At least one contact identifier (`ext_id`, `email`, or `sms`) must be provided as a query parameter. When multiple are given and they match different contacts, the alert of the first contact that has one is deleted, trying `email`, then `sms`, then `ext_id`. Returns a `404` error if no contact matches or if none of the matching contacts has an alert on the product.
+     *
+     * @param {Brevo.DeleteProductAlertRequest} request
+     * @param {EcommerceClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Brevo.BadRequestError}
+     * @throws {@link Brevo.UnauthorizedError}
+     * @throws {@link Brevo.NotFoundError}
+     * @throws {@link errors.BrevoError}
+     * @throws {@link errors.BrevoTimeoutError}
+     *
+     * @example
+     *     await client.ecommerce.deleteProductAlert({
+     *         id: "id",
+     *         type: "back_in_stock",
+     *         ext_id: "ExternalId",
+     *         email: "elly@example.com",
+     *         sms: "+91xxxxxxxxxx"
+     *     })
+     */
+    public deleteProductAlert(
+        request: Brevo.DeleteProductAlertRequest,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__deleteProductAlert(request, requestOptions));
+    }
+
+    private async __deleteProductAlert(
+        request: Brevo.DeleteProductAlertRequest,
+        requestOptions?: EcommerceClient.RequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const { id, type: type_, ext_id: extId, email, sms } = request;
+        const _queryParams: Record<string, unknown> = {
+            ext_id: extId,
+            email,
+            sms,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.BrevoEnvironment.Default,
+                `products/${core.url.encodePathParam(id, errors.BrevoError)}/alerts/${core.url.encodePathParam(type_, errors.BrevoError)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Brevo.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new Brevo.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 404:
+                    throw new Brevo.NotFoundError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.BrevoError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
+            "/products/{id}/alerts/{type}",
+        );
     }
 
     /**

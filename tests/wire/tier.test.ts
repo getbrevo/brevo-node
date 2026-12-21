@@ -180,7 +180,7 @@ describe("TierClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -401,7 +401,7 @@ describe("TierClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -667,7 +667,7 @@ describe("TierClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { name: "name" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -840,7 +840,7 @@ describe("TierClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1087,7 +1087,7 @@ describe("TierClient", () => {
             tierOrder: ["tierOrder", "tierOrder"],
             upgradeStrategy: "real_time",
         };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1308,7 +1308,7 @@ describe("TierClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1518,7 +1518,7 @@ describe("TierClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { accessConditions: [{}, {}], name: "name" };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1713,7 +1713,7 @@ describe("TierClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -1925,7 +1925,7 @@ describe("TierClient", () => {
             environment: server.baseUrl,
         });
         const rawRequestBody = { accessConditions: [{}, {}], name: "name", tierRewards: [{}, {}] };
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()
@@ -2104,7 +2104,7 @@ describe("TierClient", () => {
             environment: server.baseUrl,
         });
 
-        const rawResponseBody = { message: "message" };
+        const rawResponseBody = { key: "value" };
 
         server
             .mockEndpoint()

@@ -2,12 +2,9 @@
 
 import type * as core from "../../core/index.js";
 import * as errors from "../../errors/index.js";
-import type * as Brevo from "../index.js";
 
 export class UnprocessableEntityError extends errors.BrevoError {
-    public declare readonly body: Brevo.ErrorModel;
-
-    constructor(body: Brevo.ErrorModel, rawResponse?: core.RawResponse) {
+    constructor(body?: unknown, rawResponse?: core.RawResponse) {
         super({
             message: "UnprocessableEntityError",
             statusCode: 422,
